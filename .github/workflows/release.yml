@@ -1,0 +1,28 @@
+name: Release
+# Pushing a tag such as v1.0.0 builds the game, tests it and publishes it as a download.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Win every level by ear, reach every noodle, check sounds and keys
+        shell: pwsh
+        run: |
+          foreach ($part in "ear", "noodles", "keys", "audio") { dotnet run -c Release --project tests -- $part; if ($LASTEXITCODE -ne 0) { exit 1 } }
+      - name: Build, and make the finished program prove its voices speak
+        shell: cmd
+        run: build.bat
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME dist/KenziesPastaAdventure.exe THIRD-PARTY-NOTICES.txt --verify-tag --title "Kenzie's Pasta Adventure $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file RELEASE-NOTES.md

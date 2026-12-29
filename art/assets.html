@@ -1,0 +1,23 @@
+<script src="svg.js"></script><script src="cutout.js"></script><script src="pose.js"></script><script src="snatcher.js"></script><script src="world.js"></script><script>
+const D='../src/Assets/',sheet=(l,w,h)=>{const c=document.createElement('canvas');c.width=w*l.length;c.height=h;const g=c.getContext('2d');l.forEach((x,i)=>g.drawImage(x,i*w,0));return c};
+async function load(u){const i=new Image();i.src=u;await i.decode();return i} const fit=(im,w,h,sx=0,sy=0,sw=im.naturalWidth||im.width,sh=im.naturalHeight||im.height)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,sw,sh,0,0,w,h);return c};
+window.result=(async()=>{const out={};
+ const k=await cutout('../pictures/media-generation-draw-a-second-animated-cartoon-0-1b954e20-0f89-422d-ae04-691f2b332893.webp'),K=makeParts(k,.42),kf=[];
+ // Kenzie: 260 x 230 frames, paws on y=222
+ for(const m in MOVES)MOVES[m].forEach((o,i)=>{const p=pose(K,o),d=p.getContext('2d').getImageData(0,0,p.width,p.height).data;let low=0,l=1e9,r=0;for(let y=0;y<p.height;y++)for(let x=0;x<p.width;x++)if(d[(y*p.width+x)*4+3]>120){low=y;l=Math.min(l,x);r=Math.max(r,x)}
+  const lift=m==='run'?(1+Math.cos(i/8*2*Math.PI))*5:0,c=document.createElement('canvas');c.width=260;c.height=230;const g=c.getContext('2d'),z=.148/.42;g.imageSmoothingQuality='high';g.drawImage(p,130-880*.42*z,222-lift-low*z,p.width*z,p.height*z);kf.push(c)});
+ out['kenzie.png']=sheet(kf,260,230);
+ // the Snatcher: 360 x 300 frames, feet on y=292, centre x=180
+ const sf=[];for(const t in TAKES)for(const o of TAKES[t])sf.push(await draw(at(300,103,0,snatcher(o)),1500,1250,360,300));out['snatcher.png']=sheet(sf,360,300);
+ for(const n in FAR){out[`far_${n}.jpg`]=await draw(FAR[n](),1600,720);out[`mid_${n}.png`]=await draw(MID[n](),1600,720);out[`ground_${n}.png`]=await draw(GROUND[n](),320,160,320,160,'#6a4030');out[`beam_${n}.png`]=await draw(THING.beam[n],160,400,160,400);out[`crate_${n}.png`]=await draw(THING.crate[n],100,100,88,88)
+  const c=THING.shelf[n];out[`shelf_${n}.png`]=await draw(shape('M4 4h152v26h-152z',lin(c),{w:5,inside:line('M54 4v26M108 4v26',3,c[1])})+shape('M20 30l0 22l22 -22zM140 30l0 22l-22 -22z',c[1],{w:4}),160,56)}
+ const row=async(l,w,h,sw=w,sh=h)=>{const a=[];for(const s of l)a.push(await draw(s,w,h,sw,sh));return sheet(a,sw,sh)};
+ out['noodles.png']=await row(Object.values(NOOD),80,80,56,56);for(const m in MOB)out[`mob_${m}.png`]=await row(m==='meatball'?[0,1,2,3].map(MOB[m]):[0,1].map(MOB[m]),120,110);for(const m in YUCK)out[`yuck_${m}.png`]=await row([0,1].map(YUCK[m]),90,90,80,80);
+ out['pots.png']=await row([0,1,2,3,4,5,6,7].map(potRoll),100,100,84,84);out['pans.png']=await row([0,1,2,3,4,5,6,7].map(panFly),140,140,110,110);out['droppot.png']=await draw(at(70,86,0,pot(),.36),140,130);
+ out['bell.png']=await draw(bell,130,170);out['door.png']=await draw(door,200,305);out['hearts.png']=await row([heartArt(1),heartArt(0),lifeArt],64,64,40,40);out['powers.png']=await row(Object.values(POWER),72,72,56,56);
+ out['cover.jpg']=fit(await load('../pictures/media-generation-draw-an-animated-cartoon-style-0-4166ce46-4923-425e-a6e3-3a6365a24d56.webp'),900,1125);out['face.jpg']=fit(await load('../pictures/Kenzie and The Noodle Snatcher face off.png'),1280,720);out['villain.jpg']=fit(await load('../pictures/The Noodle Snatcher.png'),900,1125);
+ // for checking by eye
+ const c=document.createElement('canvas');c.width=2000;c.height=2000;const g=c.getContext('2d');g.fillStyle='#7a9ab0';g.fillRect(0,0,2000,2000);Object.keys(FAR).forEach((n,i)=>{const x=i%2*1000,y=(i>>1)*460;g.drawImage(out[`far_${n}.jpg`],x,y,1000,450);g.drawImage(out[`mid_${n}.png`],x,y,1000,450);for(let j=0;j<5;j++)g.drawImage(out[`ground_${n}.png`],x+j*200,y+362,200,100);g.drawImage(out[`beam_${n}.png`],x+500,y+60,100,250);g.drawImage(out[`crate_${n}.png`],x+700,y+307,55,55);g.drawImage(out[`shelf_${n}.png`],x+800,y+260,100,35)});
+ let y=930;for(const n of['noodles.png','mob_meatball.png','mob_pigeon.png','mob_crab.png','mob_goose.png','yuck_mushroom.png','yuck_onion.png','pots.png','pans.png','droppot.png','bell.png','door.png','hearts.png','powers.png']){const o=out[n];g._x=(g._x||0);if(g._x+o.width>2000){g._x=0;y+=170}g.drawImage(o,g._x,y);g._x+=o.width+8}
+ y+=310;g.drawImage(out['kenzie.png'],0,y,2000,2000*230/(260*kf.length));y+=130;g.drawImage(out['snatcher.png'],0,y,2000,2000*300/(360*sf.length));
+ const o2={};for(const n in out)o2[D+n]=out[n];o2['check.png']=c;return o2})()</script>

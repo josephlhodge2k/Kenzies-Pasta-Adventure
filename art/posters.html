@@ -1,0 +1,20 @@
+<script src="svg.js"></script><script src="cutout.js"></script><script src="pose.js"></script><script src="snatcher.js"></script><script src="world.js"></script><script>
+const flying=(n,seed,w,h,k)=>{const r=rng(seed),a=Object.values(NOOD);let s='';for(let i=0;i<n;i++){const z=k*(.5+r()*1.1);s+=at(r()*w,r()*h,r()*360,a[i%4],z)}return s};
+window.result=(async()=>{
+ const cut=await cutout('../pictures/media-generation-draw-a-second-animated-cartoon-0-1b954e20-0f89-422d-ae04-691f2b332893.webp');
+ // ---- the villain's portrait
+ const PW=1600,PH=2000,wall=lin(['#241420','#5a2a24','#a8502c','#5a2418']);let s=wall[0]+rect(0,0,PW,PH,wall[1])+`<ellipse cx="800" cy="980" rx="760" ry="800" fill="#ff9a3c" opacity=".55" filter="url(#big)"/><ellipse cx="800" cy="900" rx="420" ry="520" fill="#ffe08a" opacity=".5" filter="url(#big)"/>`;
+ for(let j=0;j<14;j++)for(let i=0;i<9;i++)s+=rect(i*200-(j%2)*100+6,j*110+6,188,98,'#3a1418',.16,'rx="8"');
+ s+=[120,330,1270,1480].map((x,i)=>line(`M${x} 0V${230+i%2*110}`,7,'#2a1410')+at(x,400+i%2*110,i%2?6:-5,i%2?pan():pot(false),i%2?.95:.62)).join('')+line('M-10 120H1610',26,'#3a1e16');
+ s+=shape('M-20 1720q820 -70 1640 0V2020H-20z',lin(['#d88a4c','#7a3c22']),{w:9,inside:[...Array(12)].map((_,i)=>line(`M${i*150} 1660L${i*190-240} 2010`,5,'#6a2c1c')).join('')});s+=at(330,1700,0,`<ellipse cx="0" cy="0" rx="10" ry="10" fill="none"/>`)+`<ellipse cx="840" cy="1770" rx="430" ry="56" fill="#2a0e10" opacity=".55" filter="url(#soft)"/>`;
+ s+=at(270,425,0,snatcher({near:[-34,-122,ladle(),0,176],far:[32,64,pot(),0,-94]}),1.27);s+=[[180,1830],[430,1910],[1250,1880],[1440,1800],[900,1930],[1080,1840]].map(([x,y],i)=>at(x,y,i*50,Object.values(NOOD)[i%4],1.5)).join('');
+ const port=await draw(s,PW,PH);
+ // ---- the face-off
+ const FW=1920,FH=1080;let b=`<g transform="scale(1.21 1.36)">${FAR.rome()}</g>`;const rays=[...Array(16)].map((_,i)=>{const a=i/16*Math.PI*2;return`<path d="M960 560L${960+Math.cos(a)*1700} ${560+Math.sin(a)*1700}L${960+Math.cos(a+.16)*1700} ${560+Math.sin(a+.16)*1700}z" fill="#fff0a0" opacity=".13"/>`}).join('');
+ b+=rays+`<ellipse cx="960" cy="560" rx="380" ry="400" fill="#fff2b0" opacity=".55" filter="url(#big)"/>`+shape('M-20 850q980 -60 1960 0V1100H-20z',lin(['#f4d2a0','#b07c58','#6a4238']),{w:8,inside:[0,1,2,3,4,5,6,7,8,9].map(i=>line(`M${i*210+40} 800L${i*260-190} 1100`,5,'#8a5a44')).join('')+line('M-20 930q980 -50 1960 0',5,'#8a5a44')});
+ b+=`<ellipse cx="560" cy="960" rx="360" ry="40" fill="#3a1a24" opacity=".45" filter="url(#soft)"/><ellipse cx="1440" cy="968" rx="300" ry="40" fill="#3a1a24" opacity=".55" filter="url(#soft)"/>`+at(1060,75,0,snatcher({mood:'yell',tilt:-5,near:[-40,-112,ladle(),0,176],far:[48,58,pot(),0,-112]}),.84);
+ const face=await draw(b,FW,FH),g=face.getContext('2d');g.imageSmoothingQuality='high';g.save();g.translate(60,190);g.rotate(-.12);g.drawImage(cut,0,60,1792*.56,1344*.56);g.restore();
+ g.drawImage(await draw(at(800,60,0,flying(6,34,330,190,1.1))+at(60,60,0,flying(6,5,700,120,.9))+at(1500,30,0,'')+at(200,940,0,flying(7,9,1500,60,1)),FW,FH),0,0);
+ // ---- the badge used as the program's icon
+ const ic=document.createElement('canvas');ic.width=ic.height=256;const q=ic.getContext('2d');q.imageSmoothingQuality='high';const gr=q.createRadialGradient(128,110,20,128,128,128);gr.addColorStop(0,'#fff0a0');gr.addColorStop(1,'#d8502c');q.fillStyle=gr;q.beginPath();q.arc(128,128,126,0,7);q.fill();q.clip();q.drawImage(cut,900,290,520,520,8,12,244,244);
+ return{'../pictures/The Noodle Snatcher.png':port,'../pictures/Kenzie and The Noodle Snatcher face off.png':face,'icon.png':ic}})()</script>
